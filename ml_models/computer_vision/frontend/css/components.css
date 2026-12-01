@@ -1,0 +1,225 @@
+/* Info Tiles */
+.info-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 108px;
+  padding: 18px 22px;
+  border-radius: var(--tg-radius-lg);
+  background: var(--tg-paper);
+  text-align: left;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.info-tile__label {
+  color: var(--tg-text-soft);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.info-tile__value {
+  margin: 0;
+  color: var(--tg-text);
+  font-size: 1.12rem;
+  font-weight: 650;
+  line-height: 1.38;
+  word-break: break-word;
+}
+
+.info-tile__desc {
+  margin: 0;
+  color: var(--tg-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* Status Pill */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 8px 15px;
+  border-radius: var(--tg-radius-pill);
+  background: var(--tg-paper);
+  color: var(--tg-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #aeb4b9;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.status-pill.is-ready .status-dot {
+  background: var(--tg-success);
+  box-shadow: 0 0 0 3px rgba(47, 158, 91, 0.14);
+}
+
+.status-pill.is-loading .status-dot {
+  background: var(--tg-warning);
+  animation: status-pulse 1.2s ease-in-out infinite;
+}
+
+.status-pill.is-error .status-dot {
+  background: var(--tg-danger);
+  box-shadow: 0 0 0 3px rgba(201, 74, 74, 0.14);
+}
+
+@keyframes status-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Buttons & Chips */
+.tg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 24px;
+  border: 0;
+  border-radius: var(--tg-radius-pill);
+  background: var(--tg-ink);
+  color: var(--tg-white);
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: background 0.18s ease, transform 0.14s ease, opacity 0.18s ease;
+}
+
+.tg-btn:hover:not(:disabled) {
+  background: var(--tg-ink-hover);
+}
+
+.tg-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.tg-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.tg-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(23, 25, 24, 0.14);
+}
+
+.tg-btn--secondary {
+  background: var(--tg-paper);
+  color: var(--tg-ink);
+}
+
+.tg-btn--secondary:hover:not(:disabled) {
+  background: var(--tg-border);
+}
+
+.tg-btn--danger {
+  background: var(--tg-danger-bg);
+  color: var(--tg-danger-text);
+}
+
+.tg-btn--danger:hover:not(:disabled) {
+  background: #f9dede;
+}
+
+.tg-btn--sm {
+  padding: 8px 15px;
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+
+.tg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--tg-radius-pill);
+  background: var(--tg-white);
+  color: var(--tg-ink);
+  font-size: 0.82rem;
+  font-weight: 650;
+  transition: background 0.15s ease, transform 0.12s ease;
+  user-select: none;
+}
+
+.tg-chip:hover {
+  background: var(--tg-border);
+  color: var(--tg-ink);
+}
+
+.tg-chip:active {
+  transform: scale(0.97);
+}
+
+.tg-chip.is-active {
+  background: var(--tg-ink);
+  color: var(--tg-white);
+}
+
+/* Error Banner */
+.error-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 13px 16px;
+  border-radius: var(--tg-radius-md);
+  background: var(--tg-danger-bg);
+  color: var(--tg-danger-text);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.error-message p {
+  margin: 0;
+}
+
+/* Highlight Green Result Tile */
+.info-tile.detection-result {
+  min-height: 0;
+  padding: 24px 28px;
+  border-radius: 22px;
+  background: var(--tg-accent-green-bg);
+  box-shadow: var(--tg-shadow-green);
+}
+
+.detection-result .info-tile__label {
+  color: var(--tg-accent-green-label);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+}
+
+.detection-result__count {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+  color: var(--tg-accent-green-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.detection-result__hint {
+  color: var(--tg-accent-green-hint);
+  font-size: 0.92rem;
+  font-weight: 550;
+  line-height: 1.45;
+}

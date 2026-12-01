@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visión Artificial</title>
+  <meta
+    name="description"
+    content="Aplicación web interactiva de visión artificial para detección de rostros con OpenCV y Haar Cascade (haarcascade_frontalface_default.xml), mediante carga de imágenes o cámara en tiempo real."
+  />
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/global.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/vision.css" />
+</head>
+<body>
+  <main class="app-page">
+    <div class="app-shell">
+      <!-- Encabezado principal estilo TechGear -->
+      <header class="hero-header">
+        <div class="profile-heading">
+          <h1 class="profile-name">Visión Artificial</h1>
+          <p class="profile-subtitle">
+            Sube una imagen, pega un enlace o activa tu cámara en tiempo real para detectar rostros.
+          </p>
+        </div>
+
+        <span id="model-status-pill" class="status-pill is-loading" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="model-status-text">Preparando detector...</span>
+        </span>
+      </header>
+
+      <!-- Área interactiva principal (2 columnas) -->
+      <section class="vision-layout" aria-label="Laboratorio interactivo de detección de rostros">
+        <!-- Columna Izquierda: Visualizador -->
+        <div class="vision-column">
+          <div class="vision-stage">
+            <div class="stage-topbar">
+              <div class="stage-actions">
+                <button
+                  id="download-btn"
+                  class="tg-btn tg-btn--secondary tg-btn--sm"
+                  type="button"
+                  disabled
+                  title="Descargar imagen procesada con Bounding Boxes"
+                >
+                  Descargar resultado
+                </button>
+              </div>
+            </div>
+
+            <div id="stage-canvas-wrap" class="stage-canvas-wrap">
+              <canvas
+                id="output-canvas"
+                class="stage-canvas is-hidden"
+                aria-label="Resultado visual con cajas delimitadoras sobre los rostros detectados"
+              ></canvas>
+
+              <div id="stage-live-overlay" class="stage-live-overlay is-hidden">
+                <button
+                  id="camera-flip-btn"
+                  class="stage-overlay-btn"
+                  type="button"
+                  title="Cambiar a cámara trasera (actual: frontal)"
+                  aria-label="Cambiar a cámara trasera (actual: frontal)"
+                >
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5l2-2h6l2 2h1a2 2 0 0 1 2 2v5" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M18 14v4h4" />
+                    <path d="M22 18a4 4 0 0 0-7-2.6" />
+                  </svg>
+                </button>
+                <button
+                  id="camera-maximize-btn"
+                  class="stage-overlay-btn"
+                  type="button"
+                  title="Ampliar cámara"
+                  aria-label="Ampliar cámara"
+                  aria-pressed="false"
+                >
+                  <svg class="icon-maximize" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9" />
+                    <polyline points="9 21 3 21 3 15" />
+                    <line x1="21" y1="3" x2="14" y2="10" />
+                    <line x1="3" y1="21" x2="10" y2="14" />
+                  </svg>
+                  <svg class="icon-minimize is-hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="4 14 10 14 10 20" />
+                    <polyline points="20 10 14 10 14 4" />
+                    <line x1="14" y1="10" x2="21" y2="3" />
+                    <line x1="3" y1="21" x2="10" y2="14" />
+                  </svg>
+                </button>
+              </div>
+
+              <div id="stage-placeholder" class="stage-placeholder">
+                <div class="stage-placeholder__icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                </div>
+                <p id="stage-placeholder-text">
+                  Sube una imagen o pega un enlace para detectar rostros.
+                </p>
+              </div>
+
+              <!-- Elementos ocultos de captura y procesamiento -->
+              <video id="camera-video" class="sr-only" playsinline muted></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Controles, parámetros y resultados -->
+        <div class="vision-column">
+          <!-- Selector de modo: Imagen o Cámara -->
+          <div class="mode-switcher" role="tablist" aria-label="Modo de entrada visual">
+            <button
+              id="mode-image-btn"
+              class="mode-tab is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-image"
+            >
+              Subir imagen
+            </button>
+            <button
+              id="mode-camera-btn"
+              class="mode-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-camera"
+            >
+              Cámara en vivo
+            </button>
+          </div>
+
+          <!-- Panel Modo Imagen -->
+          <div id="panel-image" role="tabpanel" aria-labelledby="mode-image-btn">
+            <div
+              id="dropzone"
+              class="dropzone"
+              role="button"
+              tabindex="0"
+              aria-label="Subir una imagen desde el dispositivo o arrastrarla aquí"
+            >
+              <input
+                id="image-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/bmp"
+                class="sr-only"
+                aria-label="Seleccionar archivo de imagen"
+              />
+              <div class="dropzone__icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </div>
+              <p class="dropzone__title">Sube o arrastra una imagen aquí</p>
+              <p class="dropzone__hint">Formatos compatibles: JPG, PNG, WEBP · Procesamiento local privado</p>
+            </div>
+
+            <form id="image-url-form" class="url-loader-form" novalidate>
+              <label for="image-url-input" class="control-label">O pega el enlace de una imagen:</label>
+              <div class="url-loader-row">
+                <input
+                  id="image-url-input"
+                  class="url-loader-input"
+                  type="url"
+                  placeholder="https://ejemplo.com/foto.jpg"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Enlace de imagen para detectar rostros"
+                />
+                <button id="image-url-btn" class="tg-btn tg-btn--secondary tg-btn--sm" type="submit">
+                  Cargar link
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Panel Modo Cámara -->
+          <div id="panel-camera" class="camera-card is-hidden" role="tabpanel" aria-labelledby="mode-camera-btn">
+            <p class="camera-note">
+              Activa tu cámara para detectar rostros en vivo directamente desde tu navegador, sin enviar tu video a ningún servidor.
+            </p>
+            <div class="camera-actions">
+              <button id="camera-start-btn" class="tg-btn" type="button">
+                Activar cámara
+              </button>
+              <button id="camera-stop-btn" class="tg-btn tg-btn--danger is-hidden" type="button">
+                Detener cámara
+              </button>
+              <button id="camera-capture-btn" class="tg-btn tg-btn--secondary" type="button" disabled>
+                Tomar foto
+              </button>
+              <button id="camera-record-btn" class="tg-btn tg-btn--secondary" type="button" disabled>
+                Grabar video
+              </button>
+            </div>
+            <div id="recording-indicator" class="recording-indicator is-hidden" role="status" aria-live="polite">
+              <span class="recording-dot" aria-hidden="true"></span>
+              <span>Grabando detección en vivo · <strong id="recording-timer">00:00</strong></span>
+            </div>
+            <div id="recorded-video-bar" class="recorded-video-bar is-hidden">
+              <span class="recorded-video-label">Video listo con detecciones</span>
+              <a
+                id="recorded-video-download"
+                class="tg-btn tg-btn--sm"
+                href="#"
+                download="deteccion_rostros.webm"
+              >
+                Descargar video
+              </a>
+            </div>
+          </div>
+
+          <!-- Mensajes de error -->
+          <div id="vision-error-box" class="error-message is-hidden" role="alert">
+            <p id="vision-error-text"></p>
+          </div>
+
+          <!-- Ajustes de detección -->
+          <div class="params-card">
+            <div class="params-header">
+              <span class="control-label">Ajustes de detección</span>
+              <button id="reset-params-btn" type="button" class="tg-chip">
+                Restaurar
+              </button>
+            </div>
+
+            <div class="params-grid">
+              <label class="param-item" for="param-scale" title="Qué tan detallado es el escaneo de tamaños">
+                <span class="param-top">
+                  <span>Precisión</span>
+                  <span id="val-scale" class="param-value">1.1</span>
+                </span>
+                <input
+                  id="param-scale"
+                  class="param-slider"
+                  type="range"
+                  min="1.03"
+                  max="1.40"
+                  step="0.01"
+                  value="1.10"
+                />
+              </label>
+
+              <label class="param-item" for="param-neighbors" title="Mayor valor evita falsas detecciones">
+                <span class="param-top">
+                  <span>Sensibilidad</span>
+                  <span id="val-neighbors" class="param-value">5</span>
+                </span>
+                <input
+                  id="param-neighbors"
+                  class="param-slider"
+                  type="range"
+                  min="1"
+                  max="12"
+                  step="1"
+                  value="5"
+                />
+              </label>
+
+              <label class="param-item" for="param-minsize" title="Tamaño mínimo de rostro en píxeles">
+                <span class="param-top">
+                  <span>Tamaño mín.</span>
+                  <span id="val-minsize" class="param-value">40 px</span>
+                </span>
+                <input
+                  id="param-minsize"
+                  class="param-slider"
+                  type="range"
+                  min="20"
+                  max="120"
+                  step="5"
+                  value="40"
+                />
+              </label>
+            </div>
+
+            <div class="preprocess-row">
+              <label class="toggle-switch">
+                <input id="grayscale-toggle" type="checkbox" />
+                <span>Ver en blanco y negro</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tarjeta verde de resultado estilo TechGear -->
+          <div class="info-tile detection-result" aria-live="polite">
+            <span class="info-tile__label">Resultado</span>
+            <p id="result-count" class="detection-result__count">0 rostros detectados</p>
+            <span id="result-hint" class="detection-result__hint">
+              Esperando inicialización del detector...
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="./js/detector.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
